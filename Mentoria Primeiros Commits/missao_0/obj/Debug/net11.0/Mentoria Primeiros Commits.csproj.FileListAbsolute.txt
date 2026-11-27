@@ -1,0 +1,16 @@
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\bin\Debug\net11.0\Mentoria Primeiros Commits.exe
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\bin\Debug\net11.0\Mentoria Primeiros Commits.deps.json
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\bin\Debug\net11.0\Mentoria Primeiros Commits.runtimeconfig.json
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\bin\Debug\net11.0\Mentoria Primeiros Commits.runtimeconfig.dev.json
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\bin\Debug\net11.0\Mentoria Primeiros Commits.dll
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\bin\Debug\net11.0\Mentoria Primeiros Commits.pdb
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\obj\Debug\net11.0\Mentoria Primeiros Commits.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\obj\Debug\net11.0\Mentoria Primeiros Commits.AssemblyInfoInputs.cache
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\obj\Debug\net11.0\Mentoria Primeiros Commits.AssemblyInfo.cs
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\obj\Debug\net11.0\Mentoria Primeiros Commits.csproj.CoreCompileInputs.cache
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\obj\Debug\net11.0\Mentoria Primeiros Commits.dll
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\obj\Debug\net11.0\refint\Mentoria Primeiros Commits.dll
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\obj\Debug\net11.0\Mentoria Primeiros Commits.pdb
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\obj\Debug\net11.0\Mentoria Primeiros Commits.genruntimeconfig.cache
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\obj\Debug\net11.0\ref\Mentoria Primeiros Commits.dll
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\obj\Debug\net11.0\Mentoria.1443C179.Up2Date
