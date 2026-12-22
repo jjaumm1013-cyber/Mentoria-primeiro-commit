@@ -1,0 +1,16 @@
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\projeto_final\bin\Debug\net11.0\projeto_final.exe
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\projeto_final\bin\Debug\net11.0\projeto_final.deps.json
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\projeto_final\bin\Debug\net11.0\projeto_final.runtimeconfig.json
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\projeto_final\bin\Debug\net11.0\projeto_final.runtimeconfig.dev.json
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\projeto_final\bin\Debug\net11.0\projeto_final.dll
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\projeto_final\bin\Debug\net11.0\projeto_final.pdb
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\projeto_final\obj\Debug\net11.0\projeto_final.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\projeto_final\obj\Debug\net11.0\projeto_final.AssemblyInfoInputs.cache
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\projeto_final\obj\Debug\net11.0\projeto_final.AssemblyInfo.cs
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\projeto_final\obj\Debug\net11.0\projeto_final.csproj.CoreCompileInputs.cache
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\projeto_final\obj\Debug\net11.0\projeto_final.dll
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\projeto_final\obj\Debug\net11.0\refint\projeto_final.dll
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\projeto_final\obj\Debug\net11.0\projeto_final.pdb
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\projeto_final\obj\Debug\net11.0\projeto_final.genruntimeconfig.cache
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\projeto_final\obj\Debug\net11.0\ref\projeto_final.dll
+C:\Users\FS Tecnologia\OneDrive\Cursos - Dev\Mentoria Primeiros Commits\projeto_final\obj\Debug\net11.0\projeto_.231C2DC4.Up2Date

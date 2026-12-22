@@ -1,0 +1,180 @@
+{
+  "receitas_por_mes": {
+    "1": {
+      "Sal\u00E1rio": [],
+      "Freelance": [],
+      "Outros": []
+    },
+    "2": {
+      "Sal\u00E1rio": [],
+      "Freelance": [],
+      "Outros": []
+    },
+    "3": {
+      "Sal\u00E1rio": [],
+      "Freelance": [],
+      "Outros": []
+    },
+    "4": {
+      "Sal\u00E1rio": [],
+      "Freelance": [],
+      "Outros": []
+    },
+    "5": {
+      "Sal\u00E1rio": [],
+      "Freelance": [],
+      "Outros": []
+    },
+    "6": {
+      "Sal\u00E1rio": [],
+      "Freelance": [],
+      "Outros": []
+    },
+    "7": {
+      "Sal\u00E1rio": [],
+      "Freelance": [],
+      "Outros": []
+    },
+    "8": {
+      "Sal\u00E1rio": [],
+      "Freelance": [],
+      "Outros": []
+    },
+    "9": {
+      "Sal\u00E1rio": [],
+      "Freelance": [],
+      "Outros": []
+    },
+    "10": {
+      "Sal\u00E1rio": [],
+      "Freelance": [],
+      "Outros": []
+    },
+    "11": {
+      "Sal\u00E1rio": [],
+      "Freelance": [],
+      "Outros": []
+    },
+    "12": {
+      "Sal\u00E1rio": [
+        {
+          "valor": 2500,
+          "data_hora": "2026-12-21T19:16:19.3515995-03:00"
+        }
+      ],
+      "Freelance": [
+        {
+          "valor": 700,
+          "data_hora": "2026-12-21T19:16:30.8445739-03:00"
+        },
+        {
+          "valor": 300,
+          "data_hora": "2026-12-21T19:18:49.3751788-03:00"
+        }
+      ],
+      "Outros": [
+        {
+          "valor": 400,
+          "data_hora": "2026-12-21T19:16:49.00694-03:00"
+        },
+        {
+          "valor": 100,
+          "data_hora": "2026-12-22T08:55:02.8185207-03:00"
+        }
+      ]
+    }
+  },
+  "despesas_por_mes": {
+    "1": {
+      "Alimenta\u00E7\u00E3o": [],
+      "Transporte": [],
+      "Lazer": [],
+      "Contas Fixas": []
+    },
+    "2": {
+      "Alimenta\u00E7\u00E3o": [],
+      "Transporte": [],
+      "Lazer": [],
+      "Contas Fixas": []
+    },
+    "3": {
+      "Alimenta\u00E7\u00E3o": [],
+      "Transporte": [],
+      "Lazer": [],
+      "Contas Fixas": []
+    },
+    "4": {
+      "Alimenta\u00E7\u00E3o": [],
+      "Transporte": [],
+      "Lazer": [],
+      "Contas Fixas": []
+    },
+    "5": {
+      "Alimenta\u00E7\u00E3o": [],
+      "Transporte": [],
+      "Lazer": [],
+      "Contas Fixas": []
+    },
+    "6": {
+      "Alimenta\u00E7\u00E3o": [],
+      "Transporte": [],
+      "Lazer": [],
+      "Contas Fixas": []
+    },
+    "7": {
+      "Alimenta\u00E7\u00E3o": [],
+      "Transporte": [],
+      "Lazer": [],
+      "Contas Fixas": []
+    },
+    "8": {
+      "Alimenta\u00E7\u00E3o": [],
+      "Transporte": [],
+      "Lazer": [],
+      "Contas Fixas": []
+    },
+    "9": {
+      "Alimenta\u00E7\u00E3o": [],
+      "Transporte": [],
+      "Lazer": [],
+      "Contas Fixas": []
+    },
+    "10": {
+      "Alimenta\u00E7\u00E3o": [],
+      "Transporte": [],
+      "Lazer": [],
+      "Contas Fixas": []
+    },
+    "11": {
+      "Alimenta\u00E7\u00E3o": [],
+      "Transporte": [],
+      "Lazer": [],
+      "Contas Fixas": []
+    },
+    "12": {
+      "Alimenta\u00E7\u00E3o": [
+        {
+          "valor": 100,
+          "data_hora": "2026-12-22T09:39:23.8300321-03:00"
+        }
+      ],
+      "Transporte": [],
+      "Lazer": [
+        {
+          "valor": 400,
+          "data_hora": "2026-12-21T19:17:34.7789234-03:00"
+        }
+      ],
+      "Contas Fixas": [
+        {
+          "valor": 1400,
+          "data_hora": "2026-12-21T19:17:47.4247144-03:00"
+        },
+        {
+          "valor": 1200,
+          "data_hora": "2026-12-22T08:55:32.8766554-03:00"
+        }
+      ]
+    }
+  }
+}
