@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Batalha Final: Mundo Invertido</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fontes estilo anos 80 / Stranger Things -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=VT323&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-red: #ff1e1e;
+            --dark-red: #7a0000;
+            --upside-bg: #05060c;
+            --upside-panel: rgba(12, 14, 26, 0.88);
+            --potion-cyan: #22d3ee;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--upside-bg);
+            background-image:
+                radial-gradient(circle at 50% 10%, rgba(160, 10, 20, 0.28) 0%, transparent 48%),
+                radial-gradient(circle at 15% 80%, rgba(45, 10, 75, 0.22) 0%, transparent 40%),
+                radial-gradient(circle at 85% 75%, rgba(120, 5, 15, 0.25) 0%, transparent 45%);
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Efeito de linhas de monitor CRT sutil */
+        .crt-overlay {
+            pointer-events: none;
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            background: repeating-linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0.015),
+                rgba(255, 255, 255, 0.015) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            opacity: 0.65;
+            transition: opacity 0.3s ease;
+        }
+
+        .crt-overlay.hidden-crt {
+            opacity: 0;
+        }
+
+        /* Canvas de esporos/cinzas flutuantes */
+        #spore-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Tipografia estilo Stranger Things */
+        .st-title {
+            font-family: 'Cinzel', serif;
+            color: transparent;
+            -webkit-text-stroke: 2px #ff2a2a;
+            text-shadow:
+                0 0 10px rgba(255, 30, 30, 0.85),
+                0 0 24px rgba(220, 0, 0, 0.6),
+                0 0 42px rgba(140, 0, 0, 0.5);
+            letter-spacing: 0.08em;
+        }
+
+        .st-bar {
+            height: 2px;
+            background: #ff2a2a;
+            box-shadow: 0 0 10px #ff2a2a, 0 0 20px #b91c1c;
+        }
+
+        .retro-font {
+            font-family: 'VT323', monospace;
+        }
+
+        /* Painéis neon */
+        .st-panel {
+            background: var(--upside-panel);
+            border: 1px solid rgba(255, 42, 42, 0.38);
+            box-shadow:
+                0 0 18px rgba(185, 28, 28, 0.18),
+                inset 0 0 22px rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(6px);
+        }
+
+        .monster-card {
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .monster-card.selectable:hover {
+            transform: translateY(-4px) scale(1.015);
+            border-color: #ff3b3b;
+            box-shadow:
+                0 0 22px rgba(255, 30, 30, 0.45),
+                inset 0 0 18px rgba(255, 30, 30, 0.15);
+            cursor: pointer;
+        }
+
+        .monster-card.defeated {
+            opacity: 0.42;
+            filter: grayscale(0.85);
+            border-color: rgba(148, 163, 184, 0.25);
+        }
+
+        /* Botões estilizados */
+        .st-btn {
+            background: linear-gradient(180deg, rgba(160, 12, 18, 0.92) 0%, rgba(75, 4, 10, 0.96) 100%);
+            border: 1px solid rgba(255, 70, 70, 0.7);
+            box-shadow: 0 0 14px rgba(255, 30, 30, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .st-btn:hover:not(:disabled) {
+            background: linear-gradient(180deg, rgba(210, 20, 26, 0.96) 0%, rgba(110, 8, 14, 0.98) 100%);
+            box-shadow: 0 0 22px rgba(255, 40, 40, 0.65);
+            transform: translateY(-2px);
+        }
+
+        .st-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .st-btn-potion {
+            background: linear-gradient(180deg, rgba(14, 116, 144, 0.92) 0%, rgba(8, 51, 68, 0.96) 100%);
+            border: 1px solid rgba(34, 211, 238, 0.7);
+            box-shadow: 0 0 14px rgba(34, 211, 238, 0.28);
+        }
+
+        .st-btn-potion:hover:not(:disabled) {
+            background: linear-gradient(180deg, rgba(6, 182, 212, 0.95) 0%, rgba(14, 116, 144, 0.98) 100%);
+            box-shadow: 0 0 22px rgba(34, 211, 238, 0.6);
+            transform: translateY(-2px);
+        }
+
+        /* Animação de dano (shake) */
+        @keyframes hitShake {
+            0%, 100% { transform: translateX(0); }
+            15% { transform: translateX(-8px) rotate(-1deg); }
+            30% { transform: translateX(8px) rotate(1deg); }
+            45% { transform: translateX(-6px); }
+            60% { transform: translateX(6px); }
+            75% { transform: translateX(-3px); }
+        }
+
+        .shake-hit {
+            animation: hitShake 0.42s ease;
+        }
+
+        /* Flash vermelho para dano crítico / golpe sofrido */
+        #screen-flash {
+            pointer-events: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 20, 20, 0.32);
+            opacity: 0;
+            z-index: 50;
+            transition: opacity 0.12s ease;
+        }
+
+        #screen-flash.active {
+            opacity: 1;
+        }
+
+        /* Números flutuantes de dano / cura */
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, 0) scale(1);
+            }
+            20% {
+                transform: translate(-50%, -14px) scale(1.2);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -62px) scale(0.95);
+            }
+        }
+
+        .floating-number {
+            position: absolute;
+            left: 50%;
+            top: 32%;
+            font-family: 'VT323', monospace;
+            font-size: 2.2rem;
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 30;
+            animation: floatUp 1.05s ease-out forwards;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+            white-space: nowrap;
+        }
+
+        /* Barra de vida suave */
+        .hp-fill {
+            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+        }
+
+        /* Log de batalha com scrollbar discreta */
+        #battle-log::-webkit-scrollbar {
+            width: 6px;
+        }
+        #battle-log::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 999px;
+        }
+        #battle-log::-webkit-scrollbar-thumb {
+            background: rgba(255, 42, 42, 0.5);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-start px-3 py-4 sm:px-6 sm:py-6">
+    <!-- Partículas de esporos do Mundo Invertido -->
+    <canvas id="spore-canvas"></canvas>
+
+    <!-- Overlay CRT e Flash de tela -->
+    <div id="crt-overlay" class="crt-overlay"></div>
+    <div id="screen-flash"></div>
+
+    <!-- Container principal -->
+    <main class="relative z-10 w-full max-w-5xl flex flex-col gap-4">
+        <!-- Barra superior: Título + Controles de Áudio e CRT -->
+        <header class="flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex flex-col items-center sm:items-start">
+                <div class="st-bar w-full mb-1"></div>
+                <h1 class="st-title text-2xl sm:text-3xl md:text-4xl font-black uppercase text-center sm:text-left leading-none">
+                    MUNDO INVERTIDO
+                </h1>
+                <div class="st-bar w-full mt-1"></div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="btn-crt" type="button" class="st-panel px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-200 hover:border-red-400 transition">
+                    📺 CRT: ON
+                </button>
+                <button id="btn-sound" type="button" class="st-panel px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-200 hover:border-red-400 transition">
+                    🔊 Som: ON
+                </button>
+            </div>
+        </header>
+
+        <!-- TELA 1: SELEÇÃO DE DIFICULDADE -->
+        <section id="screen-start" class="st-panel rounded-2xl p-6 sm:p-10 text-center flex flex-col items-center gap-6 my-4">
+            <p class="retro-font text-xl sm:text-2xl text-red-400 tracking-widest uppercase">
+                ⚠ Hawkins • 1986 • Sala Final ⚠
+            </p>
+            <h2 class="text-lg sm:text-2xl font-bold text-slate-100 max-w-2xl leading-relaxed">
+                VOCÊ CHEGOU NO FINAL DA MASMORRA! SE PREPARE PARA A BATALHA FINAL!
+            </h2>
+            <p class="text-sm sm:text-base text-slate-400 max-w-xl">
+                Escolha o nível de dificuldade. O multiplicador altera a vida máxima e o dano de
+                <span class="text-red-300 font-semibold">Demongorgon</span>,
+                <span class="text-red-300 font-semibold">Demodog</span> e
+                <span class="text-red-300 font-semibold">Vecna</span>.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-2xl mt-2">
+                <button type="button" data-diff="1" class="diff-btn st-btn rounded-xl p-5 flex flex-col items-center gap-1">
+                    <span class="text-lg font-bold text-white">[ 1 ] Fácil</span>
+                    <span class="retro-font text-lg text-green-300">Multiplicador 0.75x</span>
+                </button>
+                <button type="button" data-diff="2" class="diff-btn st-btn rounded-xl p-5 flex flex-col items-center gap-1">
+                    <span class="text-lg font-bold text-white">[ 2 ] Normal</span>
+                    <span class="retro-font text-lg text-amber-300">Multiplicador 1.0x</span>
+                </button>
+                <button type="button" data-diff="3" class="diff-btn st-btn rounded-xl p-5 flex flex-col items-center gap-1">
+                    <span class="text-lg font-bold text-white">[ 3 ] Difícil</span>
+                    <span class="retro-font text-lg text-red-300">Multiplicador 1.25x</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- TELA 2: ARENA DE BATALHA -->
+        <section id="screen-battle" class="hidden flex flex-col gap-4">
+            <!-- Status da Rodada -->
+            <div class="st-panel rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <span id="round-badge" class="retro-font text-2xl sm:text-3xl text-red-400 tracking-wider">1ª RODADA</span>
+                    <span id="diff-badge" class="text-xs px-2.5 py-1 rounded-full bg-red-950/80 border border-red-500/40 text-red-200 font-semibold">
+                        Normal (1.0x)
+                    </span>
+                </div>
+                <span id="turn-status" class="text-xs sm:text-sm font-semibold text-amber-300">
+                    É o seu turno! Escolha sua ação.
+                </span>
+            </div>
+
+            <!-- Cards dos 3 Monstros -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4" id="monsters-container">
+                <!-- Gerado via JS -->
+            </div>
+
+            <!-- Painel do Herói + Ações -->
+            <div class="st-panel rounded-2xl p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                <!-- Info do Herói -->
+                <div id="hero-card" class="relative lg:col-span-6 flex items-center gap-4 rounded-xl p-3 bg-slate-950/50 border border-slate-700/60">
+                    <!-- SVG Herói -->
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-xl bg-gradient-to-br from-blue-950 to-slate-900 border border-cyan-500/40 flex items-center justify-center shadow-lg">
+                        <svg viewBox="0 0 64 64" class="w-12 h-12 sm:w-14 sm:h-14" fill="none">
+                            <!-- Silhueta estilo aventureiro anos 80 com lanterna -->
+                            <circle cx="32" cy="18" r="9" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="2.5"/>
+                            <path d="M16 52c0-10 7-18 16-18s16 8 16 18" fill="#0ea5e9" fill-opacity="0.18" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+                            <path d="M44 29l9-4v10l-9-4z" fill="#fde047" stroke="#facc15" stroke-width="1.5"/>
+                            <circle cx="32" cy="18" r="3" fill="#e0f2fe"/>
+                        </svg>
+                    </div>
+
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <h3 class="font-bold text-base sm:text-lg text-cyan-300 truncate">Herói de Hawkins</h3>
+                            <span id="hero-hp-text" class="retro-font text-xl sm:text-2xl text-white">100/100</span>
+                        </div>
+                        <div class="w-full h-3.5 bg-slate-900 rounded-full overflow-hidden border border-slate-700">
+                            <div id="hero-hp-bar" class="hp-fill h-full bg-emerald-500 rounded-full" style="width: 100%;"></div>
+                        </div>
+
+                        <!-- Lista visual de poções -->
+                        <div class="flex items-center gap-2 mt-2.5 flex-wrap">
+                            <span class="text-xs text-slate-400 font-semibold">Poções:</span>
+                            <div id="potions-icons" class="flex items-center gap-1.5"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botões de Ação (fora do canvas / barra clara) -->
+                <div class="lg:col-span-6 flex flex-col sm:flex-row gap-3">
+                    <button id="btn-attack" type="button" class="st-btn flex-1 rounded-xl px-4 py-3.5 font-bold text-sm sm:text-base text-white flex items-center justify-center gap-2">
+                        <span>⚔️</span>
+                        <span>[ 1 ] Atacar</span>
+                    </button>
+                    <button id="btn-potion" type="button" class="st-btn-potion flex-1 rounded-xl px-4 py-3.5 font-bold text-sm sm:text-base text-white flex items-center justify-center gap-2">
+                        <span>🧪</span>
+                        <span id="btn-potion-text">[ 2 ] Usar poção (4 restantes)</span>
+                    </button>
+                    <button id="btn-cancel-target" type="button" class="hidden st-panel rounded-xl px-4 py-3.5 font-semibold text-sm text-slate-300 hover:border-red-400">
+                        Cancelar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Log de Batalha -->
+            <div class="st-panel rounded-xl p-3 sm:p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <h4 class="retro-font text-lg text-red-400 tracking-wider uppercase">Registro da Batalha</h4>
+                    <span class="text-xs text-slate-500">Crítico: 20% (65–75) • Normal: 45–55</span>
+                </div>
+                <div id="battle-log" class="max-h-36 overflow-y-auto space-y-1.5 pr-1 text-xs sm:text-sm font-mono">
+                    <!-- Mensagens inseridas via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- TELA 3: VITÓRIA / DERROTA -->
+        <section id="screen-end" class="hidden st-panel rounded-2xl p-8 sm:p-12 text-center flex flex-col items-center gap-5 my-4">
+            <div id="end-icon" class="text-6xl">🏆</div>
+            <h2 id="end-title" class="st-title text-3xl sm:text-4xl font-black uppercase">VITÓRIA</h2>
+            <p id="end-message" class="text-base sm:text-xl text-slate-200 max-w-xl leading-relaxed font-medium"></p>
+            <p id="end-stats" class="retro-font text-xl text-slate-400"></p>
+            <button id="btn-restart" type="button" class="st-btn rounded-xl px-8 py-3.5 font-bold text-base text-white mt-2">
+                🔄 Jogar Novamente
+            </button>
+        </section>
+    </main>
+
+    <script>
+        // =====================================================================
+        // EFEITO DE ESPOROS / CINZAS FLUTUANTES (CANVAS RESPONSIVO)
+        // =====================================================================
+        const canvas = document.getElementById('spore-canvas');
+        const ctx = canvas.getContext('2d');
+        let spores = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function initSpores() {
+            spores = [];
+            const count = Math.min(75, Math.floor((window.innerWidth * window.innerHeight) / 14000));
+            for (let i = 0; i < count; i++) {
+                spores.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 2.2 + 0.6,
+                    vx: (Math.random() - 0.5) * 0.35,
+                    vy: -(Math.random() * 0.45 + 0.15),
+                    alpha: Math.random() * 0.55 + 0.15,
+                    red: Math.random() < 0.25
+                });
+            }
+        }
+
+        function animateSpores() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (const s of spores) {
+                s.x += s.vx;
+                s.y += s.vy;
+                if (s.y < -5) { s.y = canvas.height + 5; s.x = Math.random() * canvas.width; }
+                if (s.x < -5) s.x = canvas.width + 5;
+                if (s.x > canvas.width + 5) s.x = -5;
+
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fillStyle = s.red
+                    ? `rgba(255, 55, 55, ${s.alpha})`
+                    : `rgba(210, 220, 240, ${s.alpha})`;
+                ctx.fill();
+            }
+            requestAnimationFrame(animateSpores);
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            initSpores();
+        });
+
+        // =====================================================================
+        // ÁUDIO SINTETIZADO (WEB AUDIO API - SEM URLS EXTERNAS)
+        // =====================================================================
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function ensureAudio() {
+            if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playTone(freq, duration, type = 'sawtooth', volume = 0.08, slideTo = null) {
+            if (!soundEnabled) return;
+            try {
+                ensureAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                if (slideTo !== null) {
+                    osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), audioCtx.currentTime + duration);
+                }
+                gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (_) {
+                // Ignora falhas de áudio se bloqueado pelo navegador
+            }
+        }
+
+        const sfx = {
+            hit: () => playTone(180, 0.16, 'sawtooth', 0.09, 60),
+            crit: () => {
+                playTone(260, 0.22, 'sawtooth', 0.12, 55);
+                setTimeout(() => playTone(520, 0.18, 'square', 0.06, 120), 60);
+            },
+            potion: () => {
+                playTone(360, 0.16, 'sine', 0.09, 720);
+                setTimeout(() => playTone(540, 0.22, 'sine', 0.08, 920), 100);
+            },
+            monsterHit: () => playTone(110, 0.2, 'triangle', 0.12, 38),
+            whiff: () => playTone(220, 0.12, 'sine', 0.04, 140),
+            win: () => {
+                [261, 329, 392, 523].forEach((f, i) => setTimeout(() => playTone(f, 0.25, 'triangle', 0.09), i * 110));
+            },
+            lose: () => {
+                [220, 196, 165, 110].forEach((f, i) => setTimeout(() => playTone(f, 0.32, 'sawtooth', 0.07), i * 140));
+            }
+        };
+
+        // =====================================================================
+        // LÓGICA EXATA DO JOGO C# (TRADUZIDA PARA JS)
+        // =====================================================================
+        function randomNext(minInclusive, maxExclusive) {
+            return Math.floor(Math.random() * (maxExclusive - minInclusive)) + minInclusive;
+        }
+
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        const monsterSvgs = {
+            demongorgon: `
+                <svg viewBox="0 0 80 80" class="w-16 h-16 sm:w-20 sm:h-20" fill="none">
+                    <!-- Pétalas da cabeça do Demogorgon -->
+                    <path d="M40 8 C46 22 48 30 40 38 C32 30 34 22 40 8Z" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.8"/>
+                    <path d="M68 24 C56 34 48 38 40 38 C46 28 54 22 68 24Z" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.8"/>
+                    <path d="M64 56 C50 52 44 46 40 38 C50 38 58 44 64 56Z" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.8"/>
+                    <path d="M16 56 C22 44 30 38 40 38 C36 46 30 52 16 56Z" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.8"/>
+                    <path d="M12 24 C26 22 34 28 40 38 C32 38 24 34 12 24Z" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.8"/>
+                    <circle cx="40" cy="38" r="9" fill="#180404" stroke="#fca5a5" stroke-width="1.5"/>
+                    <circle cx="40" cy="38" r="4" fill="#ef4444"/>
+                    <path d="M32 54 L40 46 L48 54 L48 72 L32 72 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+                </svg>`,
+            demodog: `
+                <svg viewBox="0 0 80 80" class="w-16 h-16 sm:w-20 sm:h-20" fill="none">
+                    <path d="M18 54 C20 34 34 24 54 28 L66 38 L56 48 L48 58 L24 58 Z" fill="#271216" stroke="#f87171" stroke-width="2"/>
+                    <path d="M54 28 L68 22 L62 34" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.5"/>
+                    <path d="M56 48 L66 50 L58 42" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.5"/>
+                    <circle cx="54" cy="38" r="4" fill="#0f0505" stroke="#fca5a5" stroke-width="1"/>
+                    <path d="M22 56 L18 70 M32 56 L30 70 M46 56 L50 70" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+                </svg>`,
+            vecna: `
+                <svg viewBox="0 0 80 80" class="w-16 h-16 sm:w-20 sm:h-20" fill="none">
+                    <!-- Vinhas do Mundo Invertido -->
+                    <path d="M12 14 C24 22 20 40 14 58" stroke="#991b1b" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M68 14 C56 22 60 40 66 58" stroke="#991b1b" stroke-width="2.5" stroke-linecap="round"/>
+                    <!-- Crânio / Rosto sombrio -->
+                    <ellipse cx="40" cy="34" rx="15" ry="19" fill="#1e1118" stroke="#ef4444" stroke-width="2"/>
+                    <circle cx="34" cy="31" r="3" fill="#ff3b3b"/>
+                    <circle cx="46" cy="31" r="3" fill="#ff3b3b"/>
+                    <path d="M35 42 Q40 46 45 42" stroke="#fca5a5" stroke-width="1.5" stroke-linecap="round"/>
+                    <!-- Ombros / Vinhas -->
+                    <path d="M20 72 C22 54 30 50 40 50 C50 50 58 54 60 72" fill="#140c14" stroke="#b91c1c" stroke-width="2"/>
+                    <path d="M28 52 L40 66 L52 52" stroke="#ef4444" stroke-width="1.5"/>
+                </svg>`
+        };
+
+        const state = {
+            multiplicador: 1.0,
+            dificuldadeNome: 'Normal',
+            vida_heroi: 100,
+            pocoes: [50, 50, 50, 50],
+            rodada: 1,
+            choosingTarget: false,
+            busy: false,
+            monsters: []
+        };
+
+        // Elementos DOM
+        const screenStart = document.getElementById('screen-start');
+        const screenBattle = document.getElementById('screen-battle');
+        const screenEnd = document.getElementById('screen-end');
+        const monstersContainer = document.getElementById('monsters-container');
+        const roundBadge = document.getElementById('round-badge');
+        const diffBadge = document.getElementById('diff-badge');
+        const turnStatus = document.getElementById('turn-status');
+        const heroCard = document.getElementById('hero-card');
+        const heroHpText = document.getElementById('hero-hp-text');
+        const heroHpBar = document.getElementById('hero-hp-bar');
+        const potionsIcons = document.getElementById('potions-icons');
+        const btnAttack = document.getElementById('btn-attack');
+        const btnPotion = document.getElementById('btn-potion');
+        const btnPotionText = document.getElementById('btn-potion-text');
+        const btnCancelTarget = document.getElementById('btn-cancel-target');
+        const battleLog = document.getElementById('battle-log');
+        const screenFlash = document.getElementById('screen-flash');
+        const endIcon = document.getElementById('end-icon');
+        const endTitle = document.getElementById('end-title');
+        const endMessage = document.getElementById('end-message');
+        const endStats = document.getElementById('end-stats');
+
+        // Helpers visuais
+        function triggerFlash() {
+            screenFlash.classList.add('active');
+            setTimeout(() => screenFlash.classList.remove('active'), 160);
+        }
+
+        function shakeElement(el) {
+            if (!el) return;
+            el.classList.remove('shake-hit');
+            void el.offsetWidth;
+            el.classList.add('shake-hit');
+        }
+
+        function showFloatingText(parentEl, text, colorClass) {
+            if (!parentEl) return;
+            const span = document.createElement('span');
+            span.className = `floating-number ${colorClass}`;
+            span.textContent = text;
+            parentEl.appendChild(span);
+            setTimeout(() => span.remove(), 1100);
+        }
+
+        function addLog(message, colorClass = 'text-slate-200') {
+            const p = document.createElement('p');
+            p.className = colorClass;
+            p.textContent = message;
+            battleLog.appendChild(p);
+            battleLog.scrollTop = battleLog.scrollHeight;
+        }
+
+        function startGame(diffChoice) {
+            state.multiplicador = diffChoice === '1' ? 0.75 : diffChoice === '3' ? 1.25 : 1.0;
+            state.dificuldadeNome = diffChoice === '1' ? 'Fácil' : diffChoice === '3' ? 'Difícil' : 'Normal';
+            state.vida_heroi = 100;
+            state.pocoes = [50, 50, 50, 50];
+            state.rodada = 1;
+            state.choosingTarget = false;
+            state.busy = false;
+
+            const max_demongorgon = Math.floor(150 * state.multiplicador);
+            const max_demodog = Math.floor(100 * state.multiplicador);
+            const max_vecna = Math.floor(250 * state.multiplicador);
+
+            state.monsters = [
+                {
+                    id: 'demongorgon',
+                    nome: 'Demongorgon',
+                    vida: max_demongorgon,
+                    max: max_demongorgon,
+                    minDmg: 6,
+                    maxDmgExcl: 12,
+                    verb: 'atacou e causou'
+                },
+                {
+                    id: 'demodog',
+                    nome: 'Demodog',
+                    vida: max_demodog,
+                    max: max_demodog,
+                    minDmg: 4,
+                    maxDmgExcl: 9,
+                    verb: 'mordeu e causou'
+                },
+                {
+                    id: 'vecna',
+                    nome: 'Vecna',
+                    vida: max_vecna,
+                    max: max_vecna,
+                    minDmg: 10,
+                    maxDmgExcl: 18,
+                    verb: 'lançou uma maldição e causou'
+                }
+            ];
+
+            battleLog.innerHTML = '';
+            addLog(`VOCÊ CHEGOU NO FINAL DA MASMORRA! Dificuldade: ${state.dificuldadeNome} (${state.multiplicador}x).`, 'text-red-400 font-semibold');
+
+            screenStart.classList.add('hidden');
+            screenEnd.classList.add('hidden');
+            screenBattle.classList.remove('hidden');
+
+            renderAll();
+        }
+
+        function renderAll() {
+            // Clamp vida dos monstros para não ficar negativa
+            for (const m of state.monsters) {
+                if (m.vida < 0) m.vida = 0;
+            }
+            if (state.vida_heroi < 0) state.vida_heroi = 0;
+
+            roundBadge.textContent = `${state.rodada}ª RODADA`;
+            diffBadge.textContent = `${state.dificuldadeNome} (${state.multiplicador}x)`;
+
+            // Herói
+            const heroPct = Math.max(0, Math.min(100, (state.vida_heroi / 100) * 100));
+            heroHpText.textContent = `${state.vida_heroi}/100`;
+            heroHpBar.style.width = `${heroPct}%`;
+            heroHpBar.className = `hp-fill h-full rounded-full ${
+                heroPct > 50 ? 'bg-emerald-500' : heroPct > 25 ? 'bg-amber-400' : 'bg-red-500'
+            }`;
+
+            // Poções
+            potionsIcons.innerHTML = '';
+            if (state.pocoes.length === 0) {
+                potionsIcons.innerHTML = '<span class="text-xs text-slate-500 italic">Nenhuma restante</span>';
+            } else {
+                for (let i = 0; i < state.pocoes.length; i++) {
+                    const vial = document.createElement('span');
+                    vial.className = 'inline-flex items-center justify-center w-6 h-6 rounded-md bg-cyan-950/90 border border-cyan-400/60 text-xs shadow';
+                    vial.title = '+50 HP';
+                    vial.textContent = '🧪';
+                    potionsIcons.appendChild(vial);
+                }
+            }
+
+            btnPotionText.textContent = `[ 2 ] Usar poção (${state.pocoes.length} restantes)`;
+
+            // Botões
+            btnAttack.disabled = state.busy || state.choosingTarget;
+            btnPotion.disabled = state.busy || state.choosingTarget;
+            btnCancelTarget.classList.toggle('hidden', !state.choosingTarget);
+
+            if (state.choosingTarget) {
+                turnStatus.textContent = 'Qual inimigo você deseja atacar? Clique em um card!';
+                turnStatus.className = 'text-xs sm:text-sm font-semibold text-red-400 animate-pulse';
+            } else if (!state.busy) {
+                turnStatus.textContent = 'É o seu turno! Escolha sua ação.';
+                turnStatus.className = 'text-xs sm:text-sm font-semibold text-amber-300';
+            }
+
+            // Cards dos Monstros
+            monstersContainer.innerHTML = '';
+            state.monsters.forEach((m, idx) => {
+                const pct = m.max > 0 ? Math.max(0, Math.min(100, (m.vida / m.max) * 100)) : 0;
+                const isDead = m.vida <= 0;
+
+                const card = document.createElement('div');
+                card.id = `monster-card-${m.id}`;
+                card.className = `monster-card st-panel relative rounded-2xl p-4 flex flex-col items-center gap-2 ${
+                    isDead ? 'defeated' : ''
+                } ${state.choosingTarget ? 'selectable border-red-500/80' : ''}`;
+
+                card.innerHTML = `
+                    <div class="w-full flex items-center justify-between text-xs">
+                        <span class="retro-font text-lg text-slate-400">[ ${idx + 1} ]</span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                            isDead ? 'bg-slate-800 text-slate-400' : 'bg-red-950/90 text-red-300 border border-red-500/40'
+                        }">
+                            ${isDead ? 'DERROTADO' : 'VIVO'}
+                        </span>
+                    </div>
+                    <div class="my-1">${monsterSvgs[m.id]}</div>
+                    <h3 class="font-bold text-base sm:text-lg text-red-200 tracking-wide">${m.nome}</h3>
+                    <div class="w-full">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs text-slate-400">Vida</span>
+                            <span class="retro-font text-xl text-white">${m.vida}/${m.max}</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-700">
+                            <div class="hp-fill h-full ${isDead ? 'bg-slate-600' : 'bg-gradient-to-r from-red-700 to-red-500'}" style="width: ${pct}%;"></div>
+                        </div>
+                    </div>
+                    ${state.choosingTarget ? `<span class="mt-1 text-xs font-bold text-red-400 uppercase tracking-wider">Clique para atacar</span>` : ''}
+                `;
+
+                if (state.choosingTarget) {
+                    card.addEventListener('click', () => handleAttack(m));
+                }
+
+                monstersContainer.appendChild(card);
+            });
+        }
+
+        async function handleAttack(monster) {
+            if (state.busy) return;
+            state.choosingTarget = false;
+            state.busy = true;
+            renderAll();
+
+            const cardEl = document.getElementById(`monster-card-${monster.id}`);
+
+            if (monster.vida > 0) {
+                const roleta_critico = randomNext(1, 11);
+                let dano;
+                if (roleta_critico <= 2) {
+                    dano = randomNext(65, 76);
+                    monster.vida = Math.max(0, monster.vida - dano);
+                    sfx.crit();
+                    triggerFlash();
+                    shakeElement(cardEl);
+                    showFloatingText(cardEl, `CRÍTICO -${dano}!`, 'text-yellow-300');
+                    addLog(`VOCÊ ACERTOU UM DANO CRÍTICO! Causou ${dano} de dano no ${monster.nome}!`, 'text-yellow-300 font-bold');
+                } else {
+                    dano = randomNext(45, 56);
+                    monster.vida = Math.max(0, monster.vida - dano);
+                    sfx.hit();
+                    shakeElement(cardEl);
+                    showFloatingText(cardEl, `-${dano}`, 'text-red-400');
+                    addLog(`Você acertou ${dano} de dano no ${monster.nome}.`, 'text-slate-100');
+                }
+            } else {
+                sfx.whiff();
+                showFloatingText(cardEl, 'VENTO!', 'text-slate-400');
+                addLog(`O ${monster.nome} já foi derrotado! Você golpeou o vento.`, 'text-slate-400 italic');
+            }
+
+            renderAll();
+            await runMonstersTurn();
+        }
+
+        async function handlePotion() {
+            if (state.busy || state.choosingTarget) return;
+            state.busy = true;
+
+            if (state.pocoes.length > 0) {
+                state.pocoes.shift();
+                state.vida_heroi += 50;
+                if (state.vida_heroi > 100) state.vida_heroi = 100;
+                sfx.potion();
+                showFloatingText(heroCard, '+50 HP', 'text-cyan-300');
+                addLog('Você usou uma poção e recuperou vida!', 'text-cyan-300 font-semibold');
+            } else {
+                sfx.whiff();
+                showFloatingText(heroCard, '0 POÇÕES', 'text-amber-300');
+                addLog('Você não tem mais poções!', 'text-amber-300');
+            }
+
+            renderAll();
+            await runMonstersTurn();
+        }
+
+        async function runMonstersTurn() {
+            turnStatus.textContent = 'Turno dos monstros...';
+            turnStatus.className = 'text-xs sm:text-sm font-semibold text-red-400';
+
+            await delay(800);
+
+            for (const m of state.monsters) {
+                if (m.vida > 0) {
+                    const dano = Math.floor(randomNext(m.minDmg, m.maxDmgExcl) * state.multiplicador);
+                    state.vida_heroi = Math.max(0, state.vida_heroi - dano);
+                    sfx.monsterHit();
+                    triggerFlash();
+                    shakeElement(heroCard);
+                    showFloatingText(heroCard, `-${dano}`, 'text-red-500');
+                    addLog(`${m.nome} ${m.verb} ${dano} de dano!`, 'text-red-300');
+                    renderAll();
+                    await delay(800);
+                }
+            }
+
+            // Verifica fim de jogo
+            const allDead = state.monsters.every(m => m.vida <= 0);
+            if (allDead || state.vida_heroi <= 0) {
+                await delay(600);
+                showEndScreen(allDead);
+                return;
+            }
+
+            state.rodada++;
+            state.busy = false;
+            renderAll();
+        }
+
+        function showEndScreen(victory) {
+            screenBattle.classList.add('hidden');
+            screenEnd.classList.remove('hidden');
+
+            if (victory) {
+                sfx.win();
+                endIcon.textContent = '🏆';
+                endTitle.textContent = 'VITÓRIA!';
+                endMessage.textContent = 'PARABÉNS! Você passou pela sala final! O tesouro está logo adiante...';
+            } else {
+                sfx.lose();
+                endIcon.textContent = '💀';
+                endTitle.textContent = 'DERROTA';
+                endMessage.textContent = 'Que pena! Dessa vez o mal venceu...';
+            }
+
+            endStats.textContent = `Rodadas: ${state.rodada} • Dificuldade: ${state.dificuldadeNome} (${state.multiplicador}x) • Poções restantes: ${state.pocoes.length}`;
+        }
+
+        // Eventos dos botões
+        document.querySelectorAll('.diff-btn').forEach(btn => {
+            btn.addEventListener('click', () => startGame(btn.dataset.diff));
+        });
+
+        btnAttack.addEventListener('click', () => {
+            if (state.busy) return;
+            state.choosingTarget = true;
+            renderAll();
+        });
+
+        btnCancelTarget.addEventListener('click', () => {
+            state.choosingTarget = false;
+            renderAll();
+        });
+
+        btnPotion.addEventListener('click', handlePotion);
+
+        document.getElementById('btn-restart').addEventListener('click', () => {
+            screenEnd.classList.add('hidden');
+            screenStart.classList.remove('hidden');
+        });
+
+        document.getElementById('btn-crt').addEventListener('click', (e) => {
+            const crt = document.getElementById('crt-overlay');
+            const isHidden = crt.classList.toggle('hidden-crt');
+            e.currentTarget.textContent = isHidden ? '📺 CRT: OFF' : '📺 CRT: ON';
+        });
+
+        document.getElementById('btn-sound').addEventListener('click', (e) => {
+            soundEnabled = !soundEnabled;
+            e.currentTarget.textContent = soundEnabled ? '🔊 Som: ON' : '🔇 Som: OFF';
+        });
+
+        // Inicializa partículas após carregar a janela
+        window.onload = function () {
+            resizeCanvas();
+            initSpores();
+            animateSpores();
+        };
+    </script>
+</body>
+</html>
